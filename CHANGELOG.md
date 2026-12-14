@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [7.40.1] - 2026-12-14
+
+### Changed
+
+- Compiled from main repo 7.40.1: M06 Quick Reference body refreshed to the current framework.
+
+---
+
 ## [7.40.0] - 2026-12-14
 
 ### Changed

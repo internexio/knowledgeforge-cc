@@ -4,7 +4,7 @@
 > routed to the mode built to prevent that type's usual failure: skipped hypotheses, hidden
 > trade-offs, unreviewed specs, retry loops. Most requests need no mode and get a direct answer.
 
-[![Version](https://img.shields.io/badge/version-7.40.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-7.40.1-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green.svg)](LICENSE)
 [![Modules](https://img.shields.io/badge/modules-31-green.svg)](#whats-in-the-box)
 

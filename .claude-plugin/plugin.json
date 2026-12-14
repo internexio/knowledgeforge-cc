@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "kf",
-  "version": "7.40.0",
+  "version": "7.40.1",
   "description": "Multi-mode reasoning framework for Claude Code. Every request gets decision-classified before any mode fires; nine specialized modes (Builder, Critic, Debugger, Strategist, Synthesizer, Coordinator, Navigator, Expert, Calibrator) activate only when they patch a known LLM failure mode. Selective, not always-on.",
   "author": {
     "name": "David Pedersen",
