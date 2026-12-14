@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [7.40.0] - 2026-12-14
+
+### Changed
+
+- Compiled from main repo 7.40.0: M23 corrects the approved tag count and adds 8 general-engineering tags (idempotency, retries, webhooks, payments, reliability, observability, security, error-handling); M21 wiki hand-off wording; M06 stale label.
+
+---
+
 ## [7.39.3] - 2026-12-14
 
 ### Changed
