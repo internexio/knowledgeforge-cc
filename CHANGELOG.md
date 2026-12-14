@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [7.38.0] - 2026-12-14
+
+### Added
+
+- **M31 Research Loop Protocol** (renumbered from core's 26 to avoid colliding with M26 KF-LOOP Substrate).
+- Role Layer routing in the orchestrator, role-linter variant of the Critic, `role_context`
+  fields on five handoff contracts, and role budget circuit breaker (metric 14).
+
+### Changed
+
+- Reconciled the public line (Completion Gate, KF-LOOP) with the core line (Role Agent Layer,
+  Project Continuity, Strategist Protocol). Handoff Contract Registry now holds 15 contracts.
+- Compiled from main repo 7.38.0.
+
+---
+
 ## [7.37.1] - 2026-12-14
 
 ### Changed

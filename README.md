@@ -4,7 +4,7 @@
 > routed to the mode built to prevent that type's usual failure: skipped hypotheses, hidden
 > trade-offs, unreviewed specs, retry loops. Most requests need no mode and get a direct answer.
 
-[![Version](https://img.shields.io/badge/version-7.37.1-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-7.38.0-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green.svg)](LICENSE)
 [![Modules](https://img.shields.io/badge/modules-31-green.svg)](#whats-in-the-box)
 
@@ -91,7 +91,7 @@ orchestrator routes natively through its built-in table. Nothing breaks.
 | Agents | 12 | `.claude/agents/` (orchestrator `kf`, nine modes, `adversarial-critic`, `knowledge-librarian`) |
 | Mode skills | 10 | `.claude/skills/kf/` (loaded on demand) |
 | Slash commands | 15 | `.claude/commands/` (`/kf-status`, `/kf-reflect`, `/kf-mode`, `/raw`, one per mode) |
-| Reference docs | 19 | `.claude/docs/knowledgeforge/` (M12 to M30, loaded on demand) |
+| Reference docs | 20 | `.claude/docs/knowledgeforge/` (M12 to M31, loaded on demand) |
 | Hooks | 8 + utilities | `.claude/hooks/` (routing, session start, pre/post compact, stop validator, edit nudge) |
 | Always-on rules | 1 | `.claude/rules/kf-meta.md` (four behavioral patches, decision classification) |
 
@@ -109,7 +109,7 @@ orchestrator routes natively through its built-in table. Nothing breaks.
 | **Strategist** | Options with explicit trade-offs | Hidden costs, "do everything" advice |
 | **Calibrator** | Complexity-appropriate AI coder config | Enterprise scaffolding on a hobby project |
 
-The 31 modules (M00 to M30) implement those modes plus the infrastructure they share: memory,
+The 32 modules (M00 to M31) implement those modes plus the infrastructure they share: memory,
 grounding scores, knowledge accretion, the KF-LOOP substrate (M26), the Project Continuity
 Layer (M27), the Role Agent Layer (M29), and the Completion Gate (M30). The per-module
 reference is in the main repo's
@@ -173,7 +173,8 @@ Full notes are in [CHANGELOG.md](CHANGELOG.md). Highlights since 7.26:
 | v7.27 to v7.33 | Aug 2026 | Premise invalidation, public-release scrub, Apache-2.0 |
 | v7.34 to v7.36 | Aug 2026 | KF-LOOP substrate (M26), loop catalog |
 | v7.37 | Nov 2026 | Completion Gate (M30) |
-| **v7.37.1** | **Dec 2026** | **Release-readiness: Apache-2.0, wiki-search status reconciled, standalone repos** |
+| v7.37.1 | Dec 2026 | Release-readiness: Apache-2.0, wiki-search status reconciled, standalone repos |
+| **v7.38.0** | **Dec 2026** | **Reconciled with the Role Agent / Project Continuity line; Research Loop Protocol (M31)** |
 
 Per-release detail, including the 7.0 to 7.22 range, is in [CHANGELOG.md](CHANGELOG.md).
 
