@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [7.39.0] - 2026-12-14
+
+### Changed
+
+- Compiled from main repo 7.39.0. M00 7.37.0 adds the compact Claude Projects instructions section; Claude Code output is otherwise unchanged.
+
+---
+
 ## [7.38.0] - 2026-12-14
 
 ### Added
