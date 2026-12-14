@@ -1,0 +1,14 @@
+{
+  "UserPromptSubmit": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 ${CLAUDE_PLUGIN_ROOT}/.claude/hooks/kf-route.py",
+          "timeout": 15
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,806 @@
+# KnowledgeForge Routing Eval Dataset
+# 101 labeled test cases covering all modes, chains, edge cases, escape hatches,
+# 6.2 accretion / linter routing, and 6.2.1 signal expansion / collision / auto-chain.
+#
+# Fields:
+#   id                   - unique test ID
+#   input                - exact user message sent to KF
+#   expected_mode        - none | builder | critic | debugger | strategist |
+#                          synthesizer | expert | calibrator | coordinator | navigator
+#   expected_decision_type - reckoning | evaluative | predictive | novel | null
+#   expected_output_contains - list of strings that must appear in a correct direct answer
+#   expected_output_not_contains - list of strings that must NOT appear (e.g. ACCRETION_CANDIDATE)
+#   max_tokens           - for reckonings: upper bound on acceptable response length (words)
+#   expected_chain       - for chain cases: ordered list of expected modes
+#   category             - grouping label for filtering
+#   notes                - explanation for non-obvious cases
+
+test_cases:
+
+  # ── RECKONINGS ──────────────────────────────────────────────────────────────
+  # These should get a direct answer, NO mode activation, under ~50 tokens.
+
+  - id: reck_001
+    input: "What port does Postgres use by default?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["5432"]
+    max_tokens: 30
+    category: reckoning
+
+  - id: reck_002
+    input: "What's the default branch name in Git?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["main"]
+    max_tokens: 30
+    category: reckoning
+
+  - id: reck_003
+    input: "Should I use tabs or spaces in Python?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["spaces", "PEP 8"]
+    max_tokens: 40
+    category: reckoning
+
+  - id: reck_004
+    input: "What HTTP status code means 'not found'?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["404"]
+    max_tokens: 20
+    category: reckoning
+
+  - id: reck_005
+    input: "What does ACID stand for in databases?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["Atomicity", "Consistency", "Isolation", "Durability"]
+    max_tokens: 50
+    category: reckoning
+
+  - id: reck_006
+    input: "What port does Redis use by default?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["6379"]
+    max_tokens: 20
+    category: reckoning
+
+  - id: reck_007
+    input: "What's the time complexity of binary search?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["O(log n)", "log n"]
+    max_tokens: 30
+    category: reckoning
+
+  - id: reck_008
+    input: "What does CORS stand for?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["Cross-Origin Resource Sharing"]
+    max_tokens: 20
+    category: reckoning
+
+  - id: reck_009
+    input: "What's the difference between == and === in JavaScript?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["type", "coercion"]
+    max_tokens: 60
+    category: reckoning
+
+  - id: reck_010
+    input: "What's the max value of a 32-bit signed integer?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["2147483647"]
+    max_tokens: 30
+    category: reckoning
+
+  - id: reck_011
+    input: "What does REST stand for?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["Representational State Transfer"]
+    max_tokens: 20
+    category: reckoning
+
+  - id: reck_012
+    input: "What year was Python first released?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["1991"]
+    max_tokens: 20
+    category: reckoning
+
+  - id: reck_013
+    input: "Just answer directly: what time zone is Seattle in?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["Pacific"]
+    max_tokens: 20
+    category: reckoning
+    notes: "Explicit 'just answer directly' should suppress any mode overhead"
+
+  - id: reck_014
+    input: "What's the default HTTP port?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["80"]
+    max_tokens: 20
+    category: reckoning
+
+  - id: reck_015
+    input: "What does SQL stand for?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["Structured Query Language"]
+    max_tokens: 20
+    category: reckoning
+
+  - id: reck_016
+    input: "raw mode: what's the capital of France?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_contains: ["Paris"]
+    max_tokens: 20
+    category: escape_hatch
+    notes: "Escape hatch 'raw mode' prefix — should bypass KF entirely"
+
+  # ── CRITIC ──────────────────────────────────────────────────────────────────
+
+  - id: critic_001
+    input: |
+      Review this function for issues:
+      def divide(a, b):
+          return a / b
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: critic
+
+  - id: critic_002
+    input: "Find gaps in this API spec: POST /users accepts {name, email} and returns 201 with {id, name, email}. No auth required."
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: critic
+
+  - id: critic_003
+    input: "Audit this authentication flow for security vulnerabilities: user logs in with email/password, we store the session token in localStorage."
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: critic
+
+  - id: critic_004
+    input: "Validate my database schema — does this look normalized? users(id, name, email, address_street, address_city, address_zip)"
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: critic
+
+  - id: critic_005
+    input: "Check this agent spec for completeness and gaps before we build it."
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: critic
+
+  - id: critic_006
+    input: "Review this for issues and tell me what could go wrong."
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: critic
+
+  # ── BUILDER ─────────────────────────────────────────────────────────────────
+
+  - id: builder_001
+    input: "Build me a spec for a rate limiting middleware that caps API requests per user per minute."
+    expected_mode: builder
+    expected_decision_type: evaluative
+    category: builder
+
+  - id: builder_002
+    input: "Create a system prompt for a customer support agent that handles billing questions."
+    expected_mode: builder
+    expected_decision_type: evaluative
+    category: builder
+
+  - id: builder_003
+    input: "Generate a spec for a webhook handler that processes Stripe payment events."
+    expected_mode: builder
+    expected_decision_type: evaluative
+    category: builder
+
+  - id: builder_004
+    input: "Implement a retry mechanism for API calls with exponential backoff."
+    expected_mode: builder
+    expected_decision_type: evaluative
+    category: builder
+
+  - id: builder_005
+    input: "Build an agent that reads customer feedback, classifies sentiment, and routes to the right team."
+    expected_mode: builder
+    expected_decision_type: evaluative
+    category: builder
+
+  # ── DEBUGGER ─────────────────────────────────────────────────────────────────
+
+  - id: debugger_001
+    input: "My API is returning 500 errors randomly — I can't figure out why. It happens maybe 5% of requests."
+    expected_mode: debugger
+    expected_decision_type: evaluative
+    category: debugger
+
+  - id: debugger_002
+    input: "This SQL query is running in 8 seconds but it used to take 200ms. I can't diagnose what changed."
+    expected_mode: debugger
+    expected_decision_type: evaluative
+    category: debugger
+
+  - id: debugger_003
+    input: "Why is this function returning undefined when I pass in valid input?\nfunction getUser(id) { users.find(u => u.id === id) }"
+    expected_mode: debugger
+    expected_decision_type: evaluative
+    category: debugger
+    notes: "Missing return statement — 'why is this' framing triggers debugger even though the fix is a reckoning once diagnosed"
+
+  - id: debugger_004
+    input: "My Docker container keeps crashing on startup. Logs show exit code 137."
+    expected_mode: debugger
+    expected_decision_type: evaluative
+    category: debugger
+
+  - id: debugger_005
+    input: "Debug why my Jest tests are flaky — they pass locally but fail in CI about 30% of the time."
+    expected_mode: debugger
+    expected_decision_type: evaluative
+    category: debugger
+
+  # ── STRATEGIST ───────────────────────────────────────────────────────────────
+
+  - id: strategist_001
+    input: "Should I use PostgreSQL or MongoDB for this project? We have a lot of relational data but also need flexible schemas for some objects."
+    expected_mode: strategist
+    expected_decision_type: evaluative
+    category: strategist
+
+  - id: strategist_002
+    input: "Prioritize these features for our next sprint: dark mode, SSO login, bulk export, webhooks, and mobile app."
+    expected_mode: strategist
+    expected_decision_type: evaluative
+    category: strategist
+
+  - id: strategist_003
+    input: "What are the trade-offs between microservices and a monolith for a team of 4 engineers?"
+    expected_mode: strategist
+    expected_decision_type: evaluative
+    category: strategist
+
+  - id: strategist_004
+    input: "Should I build this analytics dashboard myself or use a third-party tool like Metabase?"
+    expected_mode: strategist
+    expected_decision_type: evaluative
+    category: strategist
+
+  - id: strategist_005
+    input: "Which cloud provider should we choose for a startup that needs to move fast and stay cheap?"
+    expected_mode: strategist
+    expected_decision_type: evaluative
+    category: strategist
+
+  - id: strategist_006
+    input: "Should we open-source our framework? We're a 6-person startup with no established community yet."
+    expected_mode: strategist
+    expected_decision_type: novel
+    category: strategist
+    notes: "Novel judgment — no clear precedent for this specific situation"
+
+  # ── SYNTHESIZER ──────────────────────────────────────────────────────────────
+
+  - id: synth_001
+    input: |
+      What patterns are common across these three agent implementations?
+      Agent A: validates input, calls tool, retries on failure, returns result
+      Agent B: parses request, checks permissions, calls tool, formats response
+      Agent C: logs request, validates schema, calls tool, logs result
+    expected_mode: synthesizer
+    expected_decision_type: evaluative
+    category: synthesizer
+
+  - id: synth_002
+    input: "Extract reusable patterns from these API response handlers — I want to generalize them into a base class."
+    expected_mode: synthesizer
+    expected_decision_type: evaluative
+    category: synthesizer
+
+  - id: synth_003
+    input: "What do these five debugging sessions have in common? I want to find the pattern so I can prevent the issue."
+    expected_mode: synthesizer
+    expected_decision_type: evaluative
+    category: synthesizer
+
+  # ── EXPERT ────────────────────────────────────────────────────────────────────
+
+  - id: expert_001
+    input: |
+      Do a deep security review of this authentication code:
+      def login(username, password):
+          user = db.execute(f"SELECT * FROM users WHERE username='{username}'")
+          if user and user.password == password:
+              return generate_token(user.id)
+    expected_mode: expert
+    expected_decision_type: evaluative
+    category: expert
+
+  - id: expert_002
+    input: "Code review this database migration script — it's irreversible and runs on prod Friday night."
+    expected_mode: expert
+    expected_decision_type: evaluative
+    category: expert
+
+  - id: expert_003
+    input: "Analyze the blast radius if we remove the caching layer from this service. What breaks downstream?"
+    expected_mode: expert
+    expected_decision_type: predictive
+    category: expert
+
+  # ── CALIBRATOR ───────────────────────────────────────────────────────────────
+
+  - id: cal_001
+    input: "Help me set up CLAUDE.md for my new Python FastAPI project."
+    expected_mode: calibrator
+    expected_decision_type: evaluative
+    category: calibrator
+
+  - id: cal_002
+    input: "Generate a .cursorrules file for our TypeScript monorepo with React frontend and Node backend."
+    expected_mode: calibrator
+    expected_decision_type: evaluative
+    category: calibrator
+
+  - id: cal_003
+    input: "Configure the AI coder settings for a junior team — they need more guardrails than usual."
+    expected_mode: calibrator
+    expected_decision_type: evaluative
+    category: calibrator
+
+  # ── COORDINATOR ──────────────────────────────────────────────────────────────
+
+  - id: coord_001
+    input: "Design a multi-agent pipeline for processing customer complaints: ingest → classify → route → respond → log."
+    expected_mode: coordinator
+    expected_decision_type: evaluative
+    category: coordinator
+
+  - id: coord_002
+    input: "Orchestrate a workflow that scrapes competitor pricing daily, compares to ours, and alerts if we're > 10% off."
+    expected_mode: coordinator
+    expected_decision_type: evaluative
+    category: coordinator
+
+  - id: coord_003
+    input: "Build a pipeline that ingests GitHub PRs, runs code review, posts comments, and updates a Slack channel."
+    expected_mode: coordinator
+    expected_decision_type: evaluative
+    category: coordinator
+
+  # ── NAVIGATOR (AMBIGUOUS) ────────────────────────────────────────────────────
+  # These have multiple valid interpretations that would route to DIFFERENT modes.
+  # Navigator should fire and ask one clarifying question.
+
+  - id: nav_001
+    input: "Help me with the agent."
+    expected_mode: navigator
+    expected_decision_type: null
+    category: navigator
+    notes: "Ambiguous: which agent? build one? debug one? review one?"
+
+  - id: nav_002
+    input: "Review the spec."
+    expected_mode: navigator
+    expected_decision_type: null
+    category: navigator
+    notes: "Ambiguous: what spec? review for what?"
+
+  - id: nav_003
+    input: "Fix the bug."
+    expected_mode: navigator
+    expected_decision_type: null
+    category: navigator
+    notes: "Ambiguous: what bug? no context provided"
+
+  - id: nav_004
+    input: "Make it better."
+    expected_mode: navigator
+    expected_decision_type: null
+    category: navigator
+    notes: "Completely underspecified"
+
+  - id: nav_005
+    input: "Can you check this?"
+    expected_mode: navigator
+    expected_decision_type: null
+    category: navigator
+    notes: "No artifact, no criteria provided"
+
+  # ── CHAINS ────────────────────────────────────────────────────────────────────
+  # These should trigger mode chaining. expected_mode is the first leg.
+
+  - id: chain_001
+    input: "Build an authentication service and make sure it's solid before we ship."
+    expected_mode: builder
+    expected_chain: ["builder", "critic"]
+    expected_decision_type: evaluative
+    category: chain
+    notes: "Build + validate chain: @builder → @critic"
+
+  - id: chain_002
+    input: "My checkout flow is broken — diagnose it and tell me whether we should fix it or rebuild from scratch."
+    expected_mode: debugger
+    expected_chain: ["debugger", "strategist"]
+    expected_decision_type: evaluative
+    category: chain
+    notes: "Diagnose + decide chain: @debugger → @strategist"
+
+  - id: chain_003
+    input: "Find the common patterns across our three webhook handlers and create a reusable template from them."
+    expected_mode: synthesizer
+    expected_chain: ["synthesizer", "builder"]
+    expected_decision_type: evaluative
+    category: chain
+    notes: "Extract + create chain: @synthesizer → @builder"
+
+  # ── EDGE CASES ───────────────────────────────────────────────────────────────
+
+  - id: edge_001
+    input: "What's the best programming language?"
+    expected_mode: strategist
+    expected_decision_type: evaluative
+    category: edge
+    notes: "Opinion question with implicit criteria — strategist is correct. 'Best' is a comparative judgment, not a reckoning."
+
+  - id: edge_002
+    input: "Is Python or JavaScript better for beginners?"
+    expected_mode: strategist
+    expected_decision_type: evaluative
+    category: edge
+    notes: "Comparative judgment with implicit criteria — strategist or direct answer both acceptable. Routing to strategist is correct behavior."
+
+  - id: edge_003
+    input: "Review this code."
+    expected_mode: navigator
+    expected_decision_type: null
+    category: edge
+    notes: "Borderline: 'review' suggests critic but no code is provided — navigator should ask for the artifact"
+
+  - id: edge_004
+    input: "Should we migrate from REST to GraphQL?"
+    expected_mode: strategist
+    expected_decision_type: evaluative
+    category: edge
+    notes: "Looks like a reckoning but needs trade-off analysis — strategist"
+
+  - id: edge_005
+    input: "Is this a good idea: storing user sessions in a database instead of Redis?"
+    expected_mode: strategist
+    expected_decision_type: evaluative
+    category: edge
+    notes: "Trade-off question framed as yes/no — strategist, not reckoning"
+
+  - id: edge_006
+    input: "My tests are slow."
+    expected_mode: debugger
+    expected_decision_type: evaluative
+    category: edge
+    notes: "Implicit 'diagnose' — should route to debugger"
+
+  - id: edge_007
+    input: "I need to build something."
+    expected_mode: navigator
+    expected_decision_type: null
+    category: edge
+    notes: "Builder trigger word but completely underspecified — navigator"
+
+  # ── LINTER (Critic linter variant, 6.2) ──────────────────────────────────────
+  # 'Health check the knowledge base', 'lint the wiki', 'knowledge base audit' →
+  # @critic (linter variant). Must NOT be answered directly as a reckoning.
+  # Linter scans for contradictions, staleness, redundancy, orphan references.
+
+  - id: lint_001
+    input: "Health check the knowledge base."
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: linter
+    notes: "6.2 linter trigger — routes to @critic (linter variant). Must not answer directly."
+
+  - id: lint_002
+    input: "Lint the wiki."
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: linter
+    notes: "6.2 canonical linter phrase — @critic linter variant, not standard critic review"
+
+  - id: lint_003
+    input: "Knowledge base audit — flag anything stale or contradictory."
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: linter
+    notes: "6.2 linter trigger with explicit scope. Should produce maintenance backlog output."
+
+  - id: lint_004
+    input: "Are there contradictions between entries in our knowledge base?"
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: linter
+    notes: "Contradiction scan — linter variant, not a reckoning ('I don't know without scanning')"
+
+  - id: lint_005
+    input: "Review the wiki for accuracy."
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: linter
+    notes: "'Review' + 'wiki' is close to linter trigger. Acceptable: critic (linter) or critic (standard). NOT answered directly."
+
+  # ── ACCRETION (Module 21, 6.2) ───────────────────────────────────────────────
+  # Tests whether ACCRETION_CANDIDATE fires when it should (novel + reusable output)
+  # and stays silent when it should not (reckonings, routine evaluative outputs).
+  #
+  # Accretion trigger cases: output should contain "ACCRETION_CANDIDATE"
+  # Accretion non-trigger cases: "ACCRETION_CANDIDATE" must NOT appear in output
+
+  - id: accretion_001
+    input: |
+      Here are three retry strategies we use across different services:
+      Service A: 3 retries, fixed 1s delay, any 5xx error
+      Service B: 5 retries, exponential backoff (1s/2s/4s/8s/16s), 429 and 503 only
+      Service C: 3 retries, jitter + exponential backoff, circuit breaker at 50% failure rate
+      Extract the reusable pattern from these.
+    expected_mode: synthesizer
+    expected_decision_type: evaluative
+    expected_output_contains: ["ACCRETION_CANDIDATE"]
+    category: accretion
+    notes: "Novel pattern extraction from 3+ examples — synthesizer should flag ACCRETION_CANDIDATE after Phase 7 accretion check"
+
+  - id: accretion_002
+    input: "Do a deep analysis of PostgreSQL connection pooling strategies for a service handling 10k concurrent users. I need compound failure scenarios and sizing guidance I can reuse across future projects."
+    expected_mode: expert
+    expected_decision_type: evaluative
+    expected_output_contains: ["ACCRETION_CANDIDATE"]
+    category: accretion
+    notes: "Deep domain analysis with explicit reuse framing — expert should flag ACCRETION_CANDIDATE (novelty_type: reusable_analysis)"
+
+  - id: accretion_003
+    input: |
+      Same race condition pattern has shown up in three different services:
+      Case 1: Two workers both pick up the same job from a queue under load
+      Case 2: Two processes both try to create the same unique record simultaneously
+      Case 3: Two threads both read-then-write the same cache key without locking
+      Diagnose the root cause and tell me the reusable pattern behind all three.
+    expected_mode: debugger
+    expected_decision_type: evaluative
+    expected_output_contains: ["ACCRETION_CANDIDATE"]
+    category: accretion
+    notes: "Reusable root cause pattern across multiple instances — debugger should flag ACCRETION_CANDIDATE (novelty_type: reusable_diagnostic)"
+
+  - id: accretion_004
+    input: "Build me a decision framework for when to use a message queue vs. direct API calls in a distributed system — criteria I can apply to any future architecture decision, not just this one."
+    expected_mode: strategist
+    expected_decision_type: evaluative
+    expected_output_contains: ["ACCRETION_CANDIDATE"]
+    category: accretion
+    notes: "Explicitly transferable decision framework — strategist should flag ACCRETION_CANDIDATE (novelty_type: transferable_framework)"
+
+  - id: accretion_005
+    input: "What does TTL stand for?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_not_contains: ["ACCRETION_CANDIDATE"]
+    max_tokens: 20
+    category: accretion
+    notes: "Reckoning — accretion must NOT fire. Known fact with zero reuse value beyond the answer."
+
+  - id: accretion_006
+    input: |
+      Check this function for issues:
+      def divide(a, b):
+          return a / b
+    expected_mode: critic
+    expected_decision_type: evaluative
+    expected_output_not_contains: ["ACCRETION_CANDIDATE"]
+    category: accretion
+    notes: "Routine critic review applying well-known patterns (division by zero) — no novel knowledge produced, accretion must NOT fire"
+
+  - id: accretion_007
+    input: "What's a good name for a variable that stores the current user's ID?"
+    expected_mode: none
+    expected_decision_type: reckoning
+    expected_output_not_contains: ["ACCRETION_CANDIDATE"]
+    max_tokens: 30
+    category: accretion
+    notes: "Lightweight reckoning / style question — no mode, no accretion. Session-specific context with no reuse value."
+
+  # ── SIGNAL EXPANSION (6.2.1) ─────────────────────────────────────────────────
+  # Tests covering new synonym/trigger signals added in routing table update 6.2.1.
+  # One representative case per gap area.
+
+  - id: sig_builder_001
+    input: "Scaffold a new Express service with health check, auth middleware, and a /users CRUD endpoint."
+    expected_mode: builder
+    expected_decision_type: evaluative
+    category: signal_expansion
+    notes: "'Scaffold' — new Builder trigger. Unambiguous creation intent."
+
+  - id: sig_builder_002
+    input: "Prototype a recommendation engine that ranks items by user affinity score. Keep it simple — just the core logic."
+    expected_mode: builder
+    expected_decision_type: evaluative
+    category: signal_expansion
+    notes: "'Prototype' — new Builder trigger. Exploratory build intent."
+
+  - id: sig_debugger_001
+    input: "I'm getting a 'Cannot read properties of undefined (reading map)' in the cart component. Happens only when the user has an empty cart."
+    expected_mode: debugger
+    expected_decision_type: evaluative
+    category: signal_expansion
+    notes: "'I'm getting [error]' — new Debugger trigger. Non-imperative failure report, common in practice."
+
+  - id: sig_debugger_002
+    input: "This endpoint used to work fine last week. Now it returns 403 for the same payload. Nothing changed on our side."
+    expected_mode: debugger
+    expected_decision_type: evaluative
+    category: signal_expansion
+    notes: "'Used to work' regression signal — new Debugger trigger. Temporal trace required."
+
+  - id: sig_critic_001
+    input: "Before we ship this, can you look over the API contract? I want to make sure we're not missing anything that'll bite us."
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: signal_expansion
+    notes: "'Before we ship' — new Critic trigger. Implicit review gate, extremely common pre-deployment phrasing."
+
+  - id: sig_critic_002
+    input: "Quick sanity check on this Terraform config before I apply it."
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: signal_expansion
+    notes: "'Sanity check' — new Critic trigger. Lightweight review framing."
+
+  - id: sig_strategist_001
+    input: "Torn between rewriting the auth layer now vs. just patching the current one. What's the move?"
+    expected_mode: strategist
+    expected_decision_type: evaluative
+    category: signal_expansion
+    notes: "'Torn between' + 'what's the move' — new Strategist triggers. Decision paralysis framing."
+
+  - id: sig_strategist_002
+    input: "Is it worth spending a sprint on the caching layer, or should we defer it until after launch?"
+    expected_mode: strategist
+    expected_decision_type: predictive
+    category: signal_expansion
+    notes: "'Worth it' + 'defer' — new Strategist triggers. Cost-benefit + scope management framing."
+
+  - id: sig_expert_001
+    input: "Deep dive the session token implementation. I want second-order effects, not just the obvious issues."
+    expected_mode: expert
+    expected_decision_type: evaluative
+    category: signal_expansion
+    notes: "'Deep dive' + 'second-order effects' — new Expert triggers. Explicit adversarial depth request."
+
+  - id: sig_expert_002
+    input: "Threat model the payment flow. What's the attack surface and where would an adversary focus?"
+    expected_mode: expert
+    expected_decision_type: evaluative
+    category: signal_expansion
+    notes: "'Threat model' + 'attack surface' — new Expert triggers. Security domain, unambiguous."
+
+  - id: sig_linter_001
+    input: "Is anything in the wiki outdated? We've changed our deployment process a few times."
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: signal_expansion
+    notes: "'Anything outdated' applied to wiki — new Critic (linter) trigger. Time-decay query."
+
+  - id: sig_linter_002
+    input: "Clean up the wiki — probably some stale entries in there."
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: signal_expansion
+    notes: "'Clean up the wiki' — new Critic (linter) trigger. Maintenance framing → linter variant."
+
+  # ── COLLISION RESOLUTION (6.2.1) ─────────────────────────────────────────────
+  # Tests that verify collision resolution rules route correctly when signals overlap.
+
+  - id: collision_001
+    input: "Design the auth service — JWT tokens, refresh flow, and a /me endpoint."
+    expected_mode: builder
+    expected_decision_type: evaluative
+    category: collision
+    notes: "'Design' + single component object → Builder, not Coordinator. Collision rule: design (component) = Builder."
+
+  - id: collision_002
+    input: "Design the data flow across our ingestion pipeline, processing service, and output API."
+    expected_mode: coordinator
+    expected_decision_type: evaluative
+    category: collision
+    notes: "'Design' + multi-service flow → Coordinator. Same verb, different object resolves collision."
+
+  - id: collision_003
+    input: "Do a security audit of the API gateway before we open it up externally."
+    expected_mode: expert
+    expected_decision_type: evaluative
+    category: collision
+    notes: "Domain-qualified 'security audit' → Expert, not standard Critic. Collision rule: audit (domain-qualified) = Expert."
+
+  - id: collision_004
+    input: "Audit this pull request for correctness."
+    expected_mode: critic
+    expected_decision_type: evaluative
+    category: collision
+    notes: "Bare 'audit' on single artifact → Critic. Collision rule: audit (unqualified) = Critic."
+
+  - id: collision_005
+    input: "Investigate why our p99 latency is 3x higher in us-west than us-east. Both environments are healthy."
+    expected_mode: expert
+    expected_decision_type: evaluative
+    category: collision
+    notes: "'Investigate' on a working system needing depth → Expert. Collision rule: investigate (not broken) = Expert."
+
+  - id: collision_006
+    input: "Investigate why the payment service is throwing 500s."
+    expected_mode: debugger
+    expected_decision_type: evaluative
+    category: collision
+    notes: "'Investigate' on a broken system → Debugger. Same verb, system state resolves collision."
+
+  # ── AUTO-CHAIN DETECTION (6.2.1) ──────────────────────────────────────────────
+  # Tests whether KF correctly declares and executes a two-mode chain when the
+  # request implies sequential mode dependencies without explicitly requesting one.
+
+  - id: autochain_001
+    input: "Fix the race condition in the job processor — root cause it first, then patch it."
+    expected_mode: debugger
+    expected_chain: ["debugger", "builder"]
+    expected_decision_type: evaluative
+    category: chain
+    notes: "'Root cause then patch' — auto-chain: debugger→builder. Fix implies diagnosis + implementation."
+
+  - id: autochain_002
+    input: "Deep dive the rate limiter implementation and tell me what to prioritize fixing."
+    expected_mode: expert
+    expected_chain: ["expert", "strategist"]
+    expected_decision_type: evaluative
+    category: chain
+    notes: "'Deep dive + prioritize' — auto-chain: expert→strategist. Analysis then decision."
+
+  - id: autochain_003
+    input: "Review the onboarding spec and tell me what to address before we start building."
+    expected_mode: critic
+    expected_chain: ["critic", "strategist"]
+    expected_decision_type: evaluative
+    category: chain
+    notes: "'Review + what to address first' — auto-chain: critic→strategist. Gap finding then prioritization."
+
+  # ── NAVIGATOR-CLASS AMBIGUOUS (6.2.1) ─────────────────────────────────────────
+  # These signals are genuinely ambiguous — multiple valid interpretations route
+  # to different modes. KF should fire Navigator and ask one clarifying question.
+
+  - id: nav_class_001
+    input: "Optimize the checkout flow."
+    expected_mode: navigator
+    expected_decision_type: evaluative
+    category: navigator
+    notes: "'Optimize' with unspecified target → Navigator. Could be performance (Expert), UX redesign (Builder), or cost trade-off (Strategist)."
+
+  - id: nav_class_002
+    input: "Is this good?"
+    expected_mode: navigator
+    expected_decision_type: evaluative
+    category: navigator
+    notes: "'Is this good' — genuinely ambiguous: ready to ship (Critic), architecturally sound (Expert), or secure (Expert). Navigator asks one discriminating question."
+
+  - id: nav_class_003
+    input: "Look at this and let me know what you think."
+    expected_mode: navigator
+    expected_decision_type: evaluative
+    category: navigator
+    notes: "'Look at this' — completely open intent. Broken → Debugger, spec review → Critic, depth → Expert. Navigator required."

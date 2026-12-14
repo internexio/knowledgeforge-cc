@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Eval results (cached API responses and run outputs — not committed)
+eval/results/*.json
+eval/results/*.md
+eval/results/cache/
+
+# Keep the gitkeep placeholders
+!eval/results/.gitkeep
+!eval/results/cache/.gitkeep
+
+# KF hook runtime state — never commit
+.kf/
+
+# MemPalace / GitNexus session artifacts
+docs/entities.json
+docs/mempalace.yaml
+docs/archive/
+
+# macOS
+.DS_Store
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
+
+# Happy watchdog — personal script with machine-specific paths/URLs
+# Copy scripts/happy-watchdog.sh.example and customize
+scripts/happy-watchdog.sh
+
+# Beads issue tracker (maintainer-local)
+.beads/
+.beads.gate.lock

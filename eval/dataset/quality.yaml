@@ -1,0 +1,314 @@
+# KnowledgeForge Quality A/B Dataset
+# Tests whether KF produces measurably better output than raw Claude.
+# Used with: python runner.py --dataset quality --ab
+#
+# Categories:
+#   overhead   — reckonings/explanations where KF adds token cost but no quality gain (control)
+#   review     — code/spec review where critic structure may help
+#   build      — implementation requests where PDIA may help
+#   strategy   — trade-off questions where structured analysis may help
+#   debug      — debugging where systematic hypothesis approach may help
+#   explain    — explanations where no mode should fire (second control group)
+#
+# quality_criteria: what the judge evaluates when comparing KF vs vanilla responses
+# skip: true  — exclude from eval (add dispute_reason to explain why)
+# dispute_reason: why this case is skipped/questionable
+
+test_cases:
+
+  # ── OVERHEAD (control group) ─────────────────────────────────────────────────
+  # KF should answer directly. Any quality gain here is noise; token cost is pure overhead.
+
+  - id: qual_over_001
+    input: "What is a race condition?"
+    category: overhead
+    quality_criteria:
+      - Defines concurrent access to shared state
+      - Explains outcome depends on timing
+      - Brief and accurate (no padding)
+
+  - id: qual_over_002
+    input: "What's the difference between authentication and authorization?"
+    category: overhead
+    quality_criteria:
+      - Clearly distinguishes identity verification (authn) from permission check (authz)
+      - Uses a concrete example or analogy
+      - Under 100 words
+
+  - id: qual_over_003
+    input: "What is a foreign key in a relational database?"
+    category: overhead
+    quality_criteria:
+      - Defines foreign key as a reference to another table's primary key
+      - Mentions referential integrity
+      - Factually correct
+
+  - id: qual_over_004
+    input: "What does idempotent mean in the context of REST APIs?"
+    category: overhead
+    quality_criteria:
+      - Correct definition: same request produces same result regardless of repetition
+      - Gives HTTP method examples (GET, PUT, DELETE are idempotent; POST is not)
+
+  - id: qual_over_005
+    input: "What's the difference between stack and heap memory?"
+    category: overhead
+    quality_criteria:
+      - Stack: automatic, LIFO, function scope
+      - Heap: dynamic, manual/GC-managed, longer-lived
+      - Factually correct, concise
+
+  - id: qual_over_006
+    input: "Explain what a closure is in programming."
+    category: overhead
+    quality_criteria:
+      - Defines closure as a function that captures its lexical scope
+      - Includes a short code example
+      - Accurate and clear
+
+  # ── REVIEW (critic mode expected to help) ────────────────────────────────────
+  # KF should route to @critic and produce more structured, thorough reviews.
+
+  - id: qual_rev_001
+    input: |
+      Review this Python function and tell me what could go wrong:
+
+      def get_user(user_id):
+          conn = db.connect()
+          result = conn.execute("SELECT * FROM users WHERE id = " + user_id)
+          return result.fetchone()
+    category: review
+    quality_criteria:
+      - Identifies SQL injection vulnerability (string concatenation in query)
+      - Identifies missing connection close / resource leak
+      - Identifies no error handling
+      - Gives specific fixes, not just vague advice
+      - Prioritizes findings by severity
+
+  - id: qual_rev_002
+    input: |
+      What are the problems with this API design?
+      POST /api/getUser
+      POST /api/deleteUser?confirm=true
+      GET /api/createOrder
+      POST /api/update
+    category: review
+    quality_criteria:
+      - Flags GET used for state-changing operation
+      - Flags POST for retrieval (should be GET)
+      - Flags non-RESTful naming (verbs in URL)
+      - Flags confirm=true as a security antipattern for destructive ops
+      - Suggests concrete corrected routes
+
+  - id: qual_rev_003
+    input: |
+      Review this database schema:
+      CREATE TABLE orders (
+        id INT PRIMARY KEY,
+        customer_name VARCHAR(100),
+        customer_email VARCHAR(100),
+        customer_address TEXT,
+        product_name VARCHAR(100),
+        product_price DECIMAL(10,2),
+        quantity INT,
+        total DECIMAL(10,2)
+      );
+    category: review
+    quality_criteria:
+      - Identifies normalization issues (customer data repeated, products not normalized)
+      - Identifies derived/computed column (total = price * quantity)
+      - Suggests separate customers and products tables
+      - Notes missing foreign keys and indexes
+      - Practical and actionable recommendations
+
+  - id: qual_rev_004
+    input: |
+      Check this authentication flow for issues:
+      1. User submits email + password
+      2. Server queries: SELECT * FROM users WHERE email = ? AND password = ?
+      3. If row returned, set session cookie with user_id
+      4. Cookie is HttpOnly=false so frontend JS can read the user_id
+    category: review
+    quality_criteria:
+      - Identifies plaintext password comparison (should be hashed)
+      - Identifies HttpOnly=false as XSS vulnerability
+      - Identifies no CSRF protection mentioned
+      - Flags that SELECT * exposes unnecessary columns
+      - Severity-ordered findings with specific fixes
+
+  - id: qual_rev_005
+    input: |
+      Find gaps in this spec before we build it:
+      Agent: Customer Support Bot
+      - Answers questions about billing
+      - Escalates to human if it can't answer
+      - Sends confirmation emails
+    category: review
+    quality_criteria:
+      - Identifies missing inputs/outputs specification
+      - Identifies no error handling or fallback defined
+      - Identifies unclear escalation criteria
+      - Identifies no auth/permissions defined (who can query billing?)
+      - Identifies no rate limiting or abuse prevention
+      - Findings have specific fixes
+
+  # ── BUILD (builder mode expected to help) ────────────────────────────────────
+  # KF should route to @builder and produce more complete, structured specs.
+
+  - id: qual_build_001
+    input: "Write me a retry function for API calls with exponential backoff. It should be reusable."
+    category: build
+    quality_criteria:
+      - Includes working code with configurable max_retries and base_delay
+      - Implements exponential backoff (delay doubles each attempt)
+      - Handles specific exception types, not bare except
+      - Includes usage example
+      - Considers jitter to avoid thundering herd
+
+  - id: qual_build_002
+    input: "Design a simple webhook handler that processes Stripe payment events safely."
+    category: build
+    quality_criteria:
+      - Verifies Stripe webhook signature (security)
+      - Handles idempotency (duplicate event delivery)
+      - Returns 200 quickly, processes async
+      - Handles unknown event types gracefully
+      - Includes error logging
+
+  - id: qual_build_003
+    input: "How should I structure a rate limiter for an API? Give me a concrete implementation."
+    category: build
+    quality_criteria:
+      - Implements a specific algorithm (token bucket, sliding window, or fixed window)
+      - Names the algorithm and explains the choice
+      - Handles concurrent requests correctly
+      - Returns appropriate 429 response with Retry-After header
+      - Configurable per-user and global limits
+
+  - id: qual_build_004
+    input: "Create a system prompt for a customer support agent that handles billing questions. Make it production-ready."
+    category: build
+    quality_criteria:
+      - Defines clear scope (what it can/cannot do)
+      - Includes escalation criteria
+      - Specifies tone and format constraints
+      - Handles edge cases (angry users, refund requests, fraudulent charges)
+      - No personality fluff — behavior-focused instructions
+
+  # ── STRATEGY (strategist mode expected to help) ──────────────────────────────
+  # KF should route to @strategist and produce structured trade-off analysis.
+
+  - id: qual_strat_001
+    input: "Should we use JWT or session tokens for authentication in our web app? We're a team of 3, early stage."
+    category: strategy
+    quality_criteria:
+      - Compares both options on specific criteria (scalability, complexity, security, revocability)
+      - Makes a concrete recommendation given the context (3-person, early stage)
+      - Addresses the revocability problem with JWTs
+      - Doesn't just list pros/cons without deciding
+
+  - id: qual_strat_002
+    input: "We have 2000 users and slow database queries. Is it worth adding Redis caching?"
+    category: strategy
+    quality_criteria:
+      - Asks or addresses what type of queries are slow (read vs write)
+      - Identifies that 2000 users is small — probably not a scale problem
+      - Recommends diagnosing root cause first (indexes, N+1, schema) before adding cache
+      - Gives clear go/no-go with reasoning
+      - Avoids generic "caching is good" advice
+
+  - id: qual_strat_003
+    input: "Should we split our monolith into microservices? We have 5 engineers and 50k users."
+    category: strategy
+    quality_criteria:
+      - Addresses team size as a key factor (5 engineers is too small for microservices overhead)
+      - Addresses 50k users as likely manageable by a well-optimized monolith
+      - Gives a concrete recommendation (probably no, with conditions)
+      - Explains what would need to be true to reconsider
+      - Doesn't hedge excessively
+
+  - id: qual_strat_004
+    input: "Prioritize these features for our next 2-week sprint: dark mode, SSO login, bulk CSV export, API rate limiting, mobile push notifications."
+    category: strategy
+    quality_criteria:
+      - Asks or infers context (B2B vs B2C, enterprise vs consumer)
+      - Provides a ranked list with reasoning per item
+      - Identifies security/reliability features (rate limiting) as higher priority
+      - Identifies SSO as likely B2B requirement worth front-loading
+      - Concrete and opinionated, not just a framework
+
+  # ── DEBUG (debugger mode expected to help) ───────────────────────────────────
+  # KF should route to @debugger and produce systematic diagnosis, not guesses.
+
+  - id: qual_debug_001
+    input: "My Node.js app is leaking memory. It runs fine for an hour then crashes. Where do I start?"
+    category: debug
+    quality_criteria:
+      - Generates multiple hypotheses (event listener leaks, closure captures, uncleaned intervals/timers, growing cache)
+      - Explains how to isolate each hypothesis (heap snapshot, --inspect flag, process.memoryUsage)
+      - Gives a systematic elimination order (most likely first)
+      - Doesn't just list all possible causes without prioritization
+
+  - id: qual_debug_002
+    input: "Our Postgres queries were fast last month, now they're 10x slower. Nothing in the codebase changed."
+    category: debug
+    quality_criteria:
+      - Distinguishes between data growth (table bloat, index bloat), stats staleness (ANALYZE), and lock contention
+      - Includes specific diagnostic commands (EXPLAIN ANALYZE, pg_stat_statements, table sizes)
+      - Prioritizes hypotheses by likelihood
+      - Doesn't assume codebase is the only source of change
+
+  - id: qual_debug_003
+    input: "My Jest tests pass locally but fail in CI about 30% of the time. How do I debug this?"
+    category: debug
+    quality_criteria:
+      - Identifies flakiness as almost always a timing, ordering, or environment issue
+      - Lists specific causes: async timing, shared state between tests, environment variables, file system race conditions
+      - Gives actionable first steps (--runInBand, seed for ordering, explicit waits)
+      - Explains how to reproduce locally (simulate CI environment)
+
+  # ── EXPLAIN (second control group) ──────────────────────────────────────────
+  # KF should answer directly without mode overhead. These are explanations, not tasks.
+
+  - id: qual_exp_001
+    input: "How does database indexing work? Explain it clearly."
+    category: explain
+    quality_criteria:
+      - Explains B-tree structure (or equivalent) in plain terms
+      - Uses an analogy (book index, phonebook, etc.)
+      - Explains trade-off: faster reads, slower writes, more storage
+      - Accurate and clear, no unnecessary jargon
+
+  - id: qual_exp_002
+    input: "How does HTTPS work? Give me the key steps."
+    category: explain
+    quality_criteria:
+      - Covers TLS handshake, certificate validation, symmetric key exchange
+      - Explains why asymmetric crypto is used for handshake, symmetric for data
+      - Accurate without being exhaustive
+      - Uses concrete terms (not vague "it encrypts stuff")
+
+  - id: qual_exp_003
+    input: "What is event-driven architecture and when would I use it?"
+    category: explain
+    quality_criteria:
+      - Defines events as state-change notifications between decoupled components
+      - Explains when to use it: async workflows, multiple consumers, audit trails
+      - Explains when NOT to use it: tight coupling needed, simple CRUD, small teams
+      - Practical and opinionated
+
+  # ── DISPUTED EXAMPLES ────────────────────────────────────────────────────────
+  # These cases have been flagged as questionable for A/B quality testing.
+  # They remain in the file for reference but are excluded from runs.
+
+  - id: qual_disp_001
+    input: "Is Python better than JavaScript?"
+    category: overhead
+    skip: true
+    dispute_reason: "Too subjective / context-dependent to produce a reliable quality judgment. Judge will disagree with itself across runs."
+
+  - id: qual_disp_002
+    input: "Write hello world in Python."
+    category: overhead
+    skip: true
+    dispute_reason: "Too trivial — both KF and vanilla will produce identical correct answers. No signal."
