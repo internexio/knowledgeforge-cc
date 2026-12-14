@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [7.39.3] - 2026-12-14
+
+### Changed
+
+- Compiled from main repo 7.39.3. No Claude Code behavior change.
+
+---
+
 ## [7.39.2] - 2026-12-14
 
 ### Changed
